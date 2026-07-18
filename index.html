@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+<title>Bhajipang — Digital Menu</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=Noto+Sans+Thai:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+
+  <!-- ============ HEADER ============ -->
+  <header class="top hidden" id="mainHeader">
+    <div class="brand-row">
+      <div class="brand">Bhajipang<span class="dot">.</span></div>
+      <div class="table-chip" id="tableChip">
+        <span class="stamp" id="tableChipNum">–</span>
+        <span id="tableChipLabel">Table</span>
+      </div>
+    </div>
+    <div class="subtag">
+      <span id="subtagText">Paperless digital menu</span>
+      <button class="staff-link" id="staffLink">Staff</button>
+    </div>
+  </header>
+
+  <!-- ============ VIEW TOGGLE + CATEGORY TABS ============ -->
+  <div class="menu-controls hidden" id="menuControls">
+    <nav class="tabs" id="tabs"></nav>
+    <div class="view-toggle" id="viewToggle">
+      <button class="view-btn active" data-view="grid" id="gridViewBtn" aria-label="Grid view">
+        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+      </button>
+      <button class="view-btn" data-view="list" id="listViewBtn" aria-label="List view">
+        <svg viewBox="0 0 24 24"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- ============ MENU VIEW ============ -->
+  <main id="menuView" class="hidden"></main>
+
+  <!-- ============ ACTIVE ORDERS VIEW ============ -->
+  <div id="activeView" class="active-wrap hidden"></div>
+
+  <!-- ============ THANK YOU VIEW ============ -->
+  <div id="thankyouView" class="thankyou-wrap hidden">
+    <svg class="thankyou-icon" viewBox="0 0 24 24"><path d="M12 2l2.2 6.6H21l-5.4 4 2.1 6.6L12 15.2 6.3 19.2l2.1-6.6L3 8.6h6.8z" stroke-linejoin="round"/></svg>
+    <div class="thankyou-title" id="thankyouTitle">Thank you for dining at Bhajipang</div>
+    <div class="thankyou-sub" id="thankyouSub">We hope you enjoyed your meal.<br>See you again next time.</div>
+    <button class="btn btn-primary" style="margin-top:26px;" id="restartBtn">Start a new order</button>
+  </div>
+
+  <!-- ============ FLOATING CART BAR ============ -->
+  <div class="cart-bar hidden" id="cartBar">
+    <div class="cart-bar-inner">
+      <div class="cart-bar-left">
+        <span class="cart-bar-count" id="cartCount">0 items</span>
+        <span class="cart-bar-total" id="cartTotal">฿0</span>
+      </div>
+      <button class="cart-bar-btn" id="openCartBtn">
+        <span id="viewCartLabel">View cart</span>
+        <svg width="15" height="15" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+      </button>
+    </div>
+  </div>
+
+</div>
+
+<!-- ============ SCREEN: LANGUAGE + TABLE ENTRY (first screen) ============ -->
+<div class="overlay center show" id="entryModal">
+  <div class="card-modal entry-card">
+    <div class="entry-logo">Bhajipang<span class="dot">.</span></div>
+    <div class="entry-sub" id="entryStep1Label">Please choose your language</div>
+
+    <div class="lang-grid" id="langGrid">
+      <button class="lang-btn" data-lang="th">
+        <span class="lang-native">ไทย</span>
+        <span class="lang-en">Thai</span>
+      </button>
+      <button class="lang-btn" data-lang="en">
+        <span class="lang-native">English</span>
+        <span class="lang-en">English</span>
+      </button>
+      <button class="lang-btn" data-lang="zh">
+        <span class="lang-native">中文</span>
+        <span class="lang-en">Chinese</span>
+      </button>
+    </div>
+
+    <div class="entry-table-step hidden" id="entryTableStep">
+      <div class="modal-question" id="tableStepQ">What is your table number?</div>
+      <div class="table-input-wrap show">
+        <input type="text" id="tableInput" inputmode="numeric" placeholder="Table number" maxlength="3">
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-primary" id="tableConfirmBtn">Confirm and start ordering</button>
+        <button class="btn btn-ghost" id="langBackBtn">Change language</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ MODAL: ITEM OPTIONS ============ -->
+<div class="overlay" id="optModal">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="opt-header">
+      <div class="opt-icon" id="optIcon"></div>
+      <div>
+        <div class="opt-name" id="optName">Item name</div>
+        <div class="opt-base-price" id="optBasePrice">฿0</div>
+      </div>
+    </div>
+
+    <div class="opt-group hidden" id="breadTypeGroup">
+      <span class="opt-group-label" id="breadTypeLabel">Choose bread type</span>
+      <div class="opt-choices" id="breadTypeChoices"></div>
+    </div>
+
+    <div class="opt-group hidden" id="meatGroup">
+      <span class="opt-group-label" id="meatGroupLabel">Choose meat</span>
+      <div class="opt-choices" id="meatChoices"></div>
+    </div>
+
+    <div class="opt-group hidden" id="eggGroup">
+      <span class="opt-group-label" id="eggGroupLabel">Egg / topping</span>
+      <div class="opt-choices" id="eggChoices"></div>
+    </div>
+
+    <div class="opt-group hidden" id="sweetGroup">
+      <span class="opt-group-label" id="sweetGroupLabel">Sweetness level</span>
+      <div class="opt-choices" id="sweetChoices"></div>
+    </div>
+
+    <div class="opt-group">
+      <span class="opt-group-label" id="noteLabel">Note</span>
+      <textarea class="note-box" id="noteBox" placeholder="e.g. not spicy, no vegetables"></textarea>
+    </div>
+
+    <div class="qty-row">
+      <span class="qty-label" id="qtyLabel">Quantity</span>
+      <div class="qty-control">
+        <button class="qty-btn" id="qtyMinus">–</button>
+        <span class="qty-num" id="qtyNum">1</span>
+        <button class="qty-btn" id="qtyPlus">+</button>
+      </div>
+    </div>
+
+    <div class="opt-footer">
+      <button class="btn btn-ghost" id="optCancelBtn" style="flex:0 0 90px;">Cancel</button>
+      <button class="btn btn-primary" id="optAddBtn" style="flex:1;">
+        <span id="optAddLabel">Add to cart</span><span id="optAddPrice">฿0</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ MODAL: CART ============ -->
+<div class="overlay" id="cartModal">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title" id="cartTitle">Your cart</div>
+    <div class="sheet-sub" id="cartSub">Table –</div>
+    <div id="cartLines" style="margin-top:16px;"></div>
+    <div class="cart-summary hidden" id="cartSummaryWrap">
+      <div class="summary-row"><span id="subtotalLabel">Subtotal</span><span id="cartSubtotal">฿0</span></div>
+      <div class="summary-row total"><span id="totalLabel">Total</span><span id="cartGrandTotal">฿0</span></div>
+      <button class="btn btn-primary" style="margin-top:16px;" id="checkoutBtn">Place order</button>
+      <button class="btn btn-ghost" style="margin-top:10px;" id="cartCloseBtn">Add more items</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ MODAL: CHECKOUT CONFIRM ============ -->
+<div class="overlay center" id="checkoutConfirmModal">
+  <div class="card-modal">
+    <div class="modal-question" id="confirmQ">Confirm sending this order for table <b id="confirmTableNum">5</b>?</div>
+    <div class="btn-row">
+      <button class="btn btn-primary" id="confirmSendBtn">Confirm and send order</button>
+      <button class="btn btn-ghost" id="confirmCancelBtn">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ MODAL: REVIEW ============ -->
+<div class="overlay center" id="reviewModal">
+  <div class="card-modal">
+    <div class="sheet-title" id="reviewTitle">Your table has been cleared</div>
+    <div class="sheet-sub" id="reviewSub">Please rate your meal with us today</div>
+    <div class="stars-row" id="starsRow"></div>
+    <textarea class="note-box" id="reviewNote" placeholder="Tell us how your meal was (optional)"></textarea>
+    <div class="btn-row">
+      <button class="btn btn-primary" id="submitReviewBtn">Submit review</button>
+      <button class="btn btn-ghost" id="skipReviewBtn">Skip for now</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ MODAL: STAFF PIN GATE ============ -->
+<div class="overlay center" id="pinModal">
+  <div class="card-modal">
+    <div class="sheet-title">Staff Access</div>
+    <div class="sheet-sub">Enter the 4-digit admin PIN to continue</div>
+    <div class="pin-dots" id="pinDots">
+      <span class="pin-dot"></span><span class="pin-dot"></span><span class="pin-dot"></span><span class="pin-dot"></span>
+    </div>
+    <div class="pin-error hidden" id="pinError">Incorrect PIN, please try again</div>
+    <div class="pin-pad" id="pinPad">
+      <button class="pin-key" data-key="1">1</button>
+      <button class="pin-key" data-key="2">2</button>
+      <button class="pin-key" data-key="3">3</button>
+      <button class="pin-key" data-key="4">4</button>
+      <button class="pin-key" data-key="5">5</button>
+      <button class="pin-key" data-key="6">6</button>
+      <button class="pin-key" data-key="7">7</button>
+      <button class="pin-key" data-key="8">8</button>
+      <button class="pin-key" data-key="9">9</button>
+      <button class="pin-key ghost-key" data-key="cancel">Cancel</button>
+      <button class="pin-key" data-key="0">0</button>
+      <button class="pin-key ghost-key" data-key="back">⌫</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ SCREEN: ADMIN PLACEHOLDER (Phase 2 stub) ============ -->
+<div class="overlay center" id="adminStubModal">
+  <div class="card-modal">
+    <div class="sheet-title">Admin Dashboard</div>
+    <div class="sheet-sub" style="margin-top:8px; line-height:1.6;">PIN accepted. The full Admin Dashboard (table management, menu CRUD, stock &amp; visibility controls) will be wired up in the next phase.</div>
+    <div class="btn-row">
+      <button class="btn btn-primary" id="adminStubBackBtn">Back to customer view</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script type="module">
+  // นำเข้าฟังก์ชันของ Firebase
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import { getDatabase, ref, set, onValue, push } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+  const firebaseConfig = {
+  apiKey: "AIzaSyD7W2MAQN9lRWivD8B7hOzPyqZhlyGFYJk",
+  authDomain: "bhajipang-366db.firebaseapp.com",
+  projectId: "bhajipang-366db",
+  storageBucket: "bhajipang-366db.firebasestorage.app",
+  messagingSenderId: "799553816032",
+  appId: "1:799553816032:web:af05e007a3f780d73e1785",
+  measurementId: "G-81J6QNQHMV"
+  };
+
+  // เริ่มต้นเปิดใช้งาน Firebase
+  const app = initializeApp(firebaseConfig);
+  const db = getDatabase(app);
+
+  // ทำให้ฟังก์ชันเหล่านี้สามารถเรียกใช้ได้จากไฟล์ script.js ของคุณ
+  window.db = db;
+  window.ref = ref;
+  window.set = set;
+  window.onValue = onValue;
+  window.push = push;
+</script>
+
+<script src="script.js"></script>
+</body>
+</html>

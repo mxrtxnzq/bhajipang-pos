@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bhajipang — Admin Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=Noto+Sans+Thai:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="admin.css">
+</head>
+<body>
+
+<!-- ============ LOGIN SCREEN (PIN 6944) ============ -->
+<div class="admin-login-wrap" id="loginScreen">
+  <div class="card-modal show-init">
+    <div class="entry-logo" style="font-size:24px;">Bhajipang<span class="dot">.</span></div>
+    <div class="entry-sub">Staff Admin Access</div>
+
+    <div class="sheet-title" style="margin-top:18px;">Enter Admin PIN</div>
+    <div class="sheet-sub">4-digit PIN required to unlock the dashboard</div>
+
+    <div class="pin-dots" id="pinDots">
+      <span class="pin-dot"></span><span class="pin-dot"></span><span class="pin-dot"></span><span class="pin-dot"></span>
+    </div>
+    <div class="pin-error hidden" id="pinError">Incorrect PIN, please try again</div>
+
+    <div class="pin-pad" id="pinPad">
+      <button class="pin-key" data-key="1">1</button>
+      <button class="pin-key" data-key="2">2</button>
+      <button class="pin-key" data-key="3">3</button>
+      <button class="pin-key" data-key="4">4</button>
+      <button class="pin-key" data-key="5">5</button>
+      <button class="pin-key" data-key="6">6</button>
+      <button class="pin-key" data-key="7">7</button>
+      <button class="pin-key" data-key="8">8</button>
+      <button class="pin-key" data-key="9">9</button>
+      <button class="pin-key ghost-key" data-key="cancel">Back to menu</button>
+      <button class="pin-key" data-key="0">0</button>
+      <button class="pin-key ghost-key" data-key="back">⌫</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ DASHBOARD ============ -->
+<div id="adminApp" class="hidden">
+
+  <header class="admin-header">
+    <div class="brand">Bhajipang<span class="dot">.</span> <span style="font-size:13px; font-weight:600; color:var(--olive-600);">Admin</span></div>
+    <div class="admin-header-right">
+      <div class="live-dot-wrap"><span class="live-dot"></span>Live</div>
+      <button class="icon-toggle" id="muteToggle" aria-label="Mute notifications" title="Mute/unmute new-order sound">
+        <svg id="soundIconOn" viewBox="0 0 24 24"><path d="M4 9v6h4l5 5V4L8 9H4z"/><path d="M16 8a5 5 0 0 1 0 8" stroke-linecap="round"/><path d="M18.5 5.5a9 9 0 0 1 0 13" stroke-linecap="round"/></svg>
+        <svg id="soundIconOff" viewBox="0 0 24 24" class="hidden"><path d="M4 9v6h4l5 5V4L8 9H4z"/><line x1="16" y1="9" x2="21" y2="15"/><line x1="21" y1="9" x2="16" y2="15"/></svg>
+      </button>
+      <button class="logout-btn" id="logoutBtn">Log out</button>
+    </div>
+  </header>
+
+  <nav class="admin-tabs" id="adminTabs">
+    <button class="admin-tab-btn active" data-panel="tables">
+      <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+      Tables
+    </button>
+    <button class="admin-tab-btn" data-panel="orders">
+      <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+      Active Orders
+      <span class="admin-tab-badge hidden" id="ordersBadge">0</span>
+    </button>
+    <button class="admin-tab-btn" data-panel="menu">
+      <svg viewBox="0 0 24 24"><path d="M4 19V5a2 2 0 0 1 2-2h9l5 5v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M15 3v5h5"/></svg>
+      Menu
+    </button>
+  </nav>
+
+  <main class="admin-main">
+
+    <!-- ---------- TABLES PANEL ---------- -->
+    <section class="panel active" id="tablesPanel">
+      <div class="panel-head">
+        <div>
+          <div class="panel-title">Tables</div>
+          <div class="panel-sub">Tap a table to view its orders. Select two or more to merge.</div>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button class="btn-inline" id="mergeBtn" disabled>Merge selected</button>
+          <button class="btn-inline" id="clearSelectionBtn" disabled>Clear selection</button>
+        </div>
+      </div>
+      <div class="table-grid" id="tableGrid"></div>
+    </section>
+
+    <!-- ---------- ORDERS PANEL ---------- -->
+    <section class="panel" id="ordersPanel">
+      <div class="panel-head">
+        <div>
+          <div class="panel-title">Active Orders</div>
+          <div class="panel-sub">New orders arrive here in real time from the customer menu.</div>
+        </div>
+        <button class="btn-inline" id="simulateOrderBtn">+ Simulate incoming order (test)</button>
+      </div>
+      <div class="orders-list" id="ordersList"></div>
+    </section>
+
+    <!-- ---------- MENU PANEL ---------- -->
+    <section class="panel" id="menuPanel">
+      <div class="panel-head">
+        <div>
+          <div class="panel-title">Menu Management</div>
+          <div class="panel-sub">Changes apply instantly to the customer menu on this device.</div>
+        </div>
+        <button class="btn-inline dark" id="addItemBtn">+ Add menu item</button>
+      </div>
+      <div class="menu-cat-tabs" id="menuCatTabs"></div>
+      <div class="cat-toggles" id="catToggles"></div>
+      <div id="menuItemsList"></div>
+    </section>
+
+  </main>
+</div>
+
+<!-- ============ MODAL: TABLE ORDERS DETAIL ============ -->
+<div class="overlay" id="tableDetailModal">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title" id="tableDetailTitle">Table –</div>
+    <div class="sheet-sub" id="tableDetailSub"></div>
+    <div id="tableDetailOrders" style="margin-top:14px;"></div>
+    <div class="btn-row">
+      <button class="btn btn-danger" id="clearTableBtn">Clear table (checkout)</button>
+      <button class="btn btn-ghost" id="splitBillBtn">Split bill</button>
+      <button class="btn btn-ghost" id="tableDetailCloseBtn">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ MODAL: SPLIT BILL ============ -->
+<div class="overlay center" id="splitModal">
+  <div class="card-modal">
+    <div class="sheet-title">Split bill</div>
+    <div class="sheet-sub" id="splitTotalLabel">Total ฿0</div>
+    <div class="split-way-row">
+      <button class="split-way-btn" id="splitMinus">–</button>
+      <div class="split-way-num" id="splitWays">2</div>
+      <button class="split-way-btn" id="splitPlus">+</button>
+    </div>
+    <div class="split-results" id="splitResults"></div>
+    <div class="btn-row">
+      <button class="btn btn-ghost" id="splitCloseBtn">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ MODAL: CONFIRM CLEAR TABLE ============ -->
+<div class="overlay center" id="confirmClearModal">
+  <div class="card-modal">
+    <div class="modal-question" id="confirmClearQ">Confirm clearing table <b>–</b>?</div>
+    <div class="sheet-sub" style="margin-top:6px;">This marks the table as empty and archives its orders.</div>
+    <div class="btn-row">
+      <button class="btn btn-danger" id="confirmClearBtn">Yes, clear table</button>
+      <button class="btn btn-ghost" id="cancelClearBtn">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ MODAL: MERGE CONFIRM ============ -->
+<div class="overlay center" id="mergeModal">
+  <div class="card-modal">
+    <div class="modal-question" id="mergeQ">Merge selected tables?</div>
+    <div class="sheet-sub" style="margin-top:6px;" id="mergeSub">Their bills will combine under one host table.</div>
+    <div class="btn-row">
+      <button class="btn btn-primary" id="confirmMergeBtn">Confirm merge</button>
+      <button class="btn btn-ghost" id="cancelMergeBtn">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ MODAL: ADD / EDIT MENU ITEM ============ -->
+<div class="overlay" id="itemModal">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title" id="itemModalTitle">Add menu item</div>
+    <div class="sheet-sub">Category: <span id="itemModalCat">–</span></div>
+
+    <label class="field-label">Name (English)</label>
+    <input class="field-input" id="itemNameEn" placeholder="e.g. Iced Fresh Milk">
+    <label class="field-label">Name (Thai)</label>
+    <input class="field-input" id="itemNameTh" placeholder="e.g. นมนัวเย็น">
+    <label class="field-label">Name (Chinese)</label>
+    <input class="field-input" id="itemNameZh" placeholder="e.g. 冰鲜奶">
+
+    <div class="field-row">
+      <div>
+        <label class="field-label">Price (฿)</label>
+        <input class="field-input" id="itemPrice" type="number" inputmode="numeric" placeholder="45">
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-primary" id="saveItemBtn">Save item</button>
+      <button class="btn btn-ghost" id="cancelItemBtn">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script type="module">
+  // นำเข้าฟังก์ชันของ Firebase
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import { getDatabase, ref, set, onValue, push } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+  const firebaseConfig = {
+  apiKey: "AIzaSyD7W2MAQN9lRWivD8B7hOzPyqZhlyGFYJk",
+  authDomain: "bhajipang-366db.firebaseapp.com",
+  projectId: "bhajipang-366db",
+  storageBucket: "bhajipang-366db.firebasestorage.app",
+  messagingSenderId: "799553816032",
+  appId: "1:799553816032:web:af05e007a3f780d73e1785",
+  measurementId: "G-81J6QNQHMV"
+  };
+
+  // เริ่มต้นเปิดใช้งาน Firebase
+  const app = initializeApp(firebaseConfig);
+  const db = getDatabase(app);
+
+  // ทำให้ฟังก์ชันเหล่านี้สามารถเรียกใช้ได้จากไฟล์ script.js ของคุณ
+  window.db = db;
+  window.ref = ref;
+  window.set = set;
+  window.onValue = onValue;
+  window.push = push;
+</script>
+
+<script src="admin.js"></script>
+</body>
+</html>
